@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant CustomerA as Customer A
+    participant AppA as App A
+    participant Server
+    participant Database
+    participant AppB as App B
+    CustomerA->>AppA: Open showtime
+    AppA->>Server: GET /api/showtimes/:id/seats
+    Server->>Database: Find bookings and active holds
+    Database-->>Server: Booked and held seats
+    Server-->>AppA: Seat map (free, held, booked)
+    AppA->>Server: emit showtime:join
+    CustomerA->>AppA: Click seat C5
+    AppA->>Server: emit seat:hold C5
+    Server->>Database: Insert SeatHold (unique showtimeId + seatId)
+    alt Seat is free
+        Database-->>Server: Saved
+        Server-->>AppA: ack {ok: true}
+        Server-)AppB: broadcast seat:held C5
+    else Seat already taken
+        Database-->>Server: Duplicate key error
+        Server-->>AppA: ack {ok: false, reason: taken}
+    end
+    CustomerA->>AppA: Confirm booking
+    AppA->>Server: POST /api/bookings
+    Server->>Server: Check A holds C5 and hold not expired
+    Server->>Database: Save booking, delete hold
+    Server-->>AppA: Booking with ticketCode (QR)
+    Server-)AppB: broadcast seat:booked C5

@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph client ["Client"]
+        browser["React App (browser)"]
+    end
+    subgraph frontend ["Container 1: Frontend"]
+        nginx["nginx web server"]
+    end
+    subgraph backend ["Container 2: Backend"]
+        api["Node.js + Express API + Socket.IO"]
+    end
+    subgraph database ["Container 3: Database"]
+        mongo[("MongoDB")]
+    end
+    browser <-->|"HTTP + WebSocket"| nginx
+    nginx <-->|"Proxies /api and /socket.io"| api
+    api -->|"Reads and writes"| mongo
+    style client fill:#FFF4E0,stroke:#E0A040
+    style frontend fill:#F1EAFF,stroke:#8A63D2
+    style backend fill:#EAF2FF,stroke:#4A7BD0
+    style database fill:#E8F7EC,stroke:#3E9B5C

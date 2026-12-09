@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant CustomerA as Customer A
+    participant AppA as App A
+    participant Server
+    participant HoldExpiryJob as Hold Expiry Job
+    participant Database
+    participant AppB as App B
+    CustomerA->>AppA: Click seat C5
+    AppA->>Server: emit seat:hold C5
+    Server->>Database: Insert SeatHold (expiresAt = now + 5 min)
+    Server-)AppB: broadcast seat:held C5
+    loop Every 30 seconds
+        HoldExpiryJob->>Database: Find holds past expiresAt
+        Database-->>HoldExpiryJob: Expired hold C5
+        HoldExpiryJob->>Database: Delete expired hold
+        HoldExpiryJob->>Server: Seat C5 released
+        Server-)AppA: broadcast seat:released C5
+        Server-)AppB: broadcast seat:released C5
+    end

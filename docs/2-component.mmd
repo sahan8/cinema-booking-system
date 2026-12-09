@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph reactClient ["React Client (runs in the browser)"]
+        pages["Pages and Components"]
+        authCtx["Auth Context"]
+        apiService["API Service (axios)"]
+        socketClient["Socket.IO Client"]
+    end
+    subgraph backend ["Backend Container (Node.js + Express)"]
+        routes["Routes"]
+        authMw["Auth Middleware (JWT + admin check)"]
+        controllers["Controllers"]
+        services["Services (booking and seat-hold rules)"]
+        models["Models (Mongoose)"]
+        socketAuth["Socket Auth (JWT check)"]
+        socketHandlers["Socket Handlers (live seat events)"]
+        expiryJob["Hold Expiry Job (every 30s)"]
+    end
+    subgraph database ["Database Container"]
+        mongo[("MongoDB")]
+    end
+    pages --> authCtx
+    pages --> apiService
+    pages --> socketClient
+    authCtx -->|"JWT"| apiService
+    apiService -->|"REST over HTTP"| routes
+    socketClient <-->|"WebSocket"| socketAuth
+    routes --> authMw
+    authMw --> controllers
+    controllers --> services
+    socketAuth --> socketHandlers
+    socketHandlers --> services
+    expiryJob -->|"Delete expired holds"| services
+    expiryJob -->|"Emit seat:released"| socketHandlers
+    services --> models
+    models -->|"Reads and saves"| mongo
+    style reactClient fill:#FFF4E0,stroke:#E0A040
+    style backend fill:#EAF2FF,stroke:#4A7BD0
+    style database fill:#E8F7EC,stroke:#3E9B5C
