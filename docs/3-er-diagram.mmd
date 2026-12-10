@@ -1,0 +1,56 @@
+erDiagram
+    USER ||--o{ BOOKING : makes
+    USER ||--o{ SEAT_HOLD : holds
+    MOVIE ||--o{ SHOWTIME : "is shown in"
+    HALL ||--o{ SHOWTIME : hosts
+    SHOWTIME ||--o{ BOOKING : has
+    SHOWTIME ||--o{ SEAT_HOLD : has
+    USER {
+        string id PK
+        string name
+        string email UK
+        string passwordHash "bcrypt hash"
+        string role "customer or admin"
+        bool isActive
+    }
+    MOVIE {
+        string id PK
+        string title
+        string description
+        list genres
+        int durationMins
+        string posterUrl
+        date releaseDate
+    }
+    HALL {
+        string id PK
+        string name
+        int rows "letters A, B, C made from count"
+        int seatsPerRow
+        list blockedSeats
+    }
+    SHOWTIME {
+        string id PK
+        string movieId FK
+        string hallId FK
+        datetime startTime
+        decimal price
+        string status "scheduled or cancelled"
+    }
+    BOOKING {
+        string id PK
+        string userId FK
+        string showtimeId FK
+        list seats "e.g. C5, C6"
+        decimal totalPrice
+        string status "confirmed or cancelled"
+        string ticketCode UK "shown as QR"
+        datetime createdAt
+    }
+    SEAT_HOLD {
+        string id PK
+        string showtimeId FK, UK "unique together with seatId"
+        string seatId UK "unique together with showtimeId"
+        string userId FK
+        datetime expiresAt "now + 5 minutes"
+    }
