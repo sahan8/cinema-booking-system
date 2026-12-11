@@ -8,7 +8,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 
 // Error handler- must be last, and must have 4 arguments
-app.use((err, req, res, next) => { // eslint disable line no unused  variables
+app.use((err, req, res, _next) => {
   const status = err.status || 500;
   res.status(status).json({ message: status === 500 ? 'Server error' : err.message });
 });
