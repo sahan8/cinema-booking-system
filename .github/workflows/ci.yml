@@ -9,6 +9,13 @@ on:
 jobs:
   server:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+    env:
+      MONGO_TEST_URI: mongodb://localhost:27017/cinema_test
     defaults:
       run:
         working-directory: server
