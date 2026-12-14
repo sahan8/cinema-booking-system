@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Hall = require('../models/Hall');
 const { httpError } = require('./authService');
+const { hasUpcomingShowtimes } = require('./showtimeService');
 const { allSeatIds, isValidSeat } = require('./seatLayout');
 
 const EDITABLE_FIELDS = ['name', 'rows', 'seatsPerRow', 'blockedSeats'];
@@ -65,7 +66,9 @@ async function updateHall(id, data) {
 
 async function deleteHall(id) {
   checkId(id);
-  // TODO (showtimes day): refuse to delete a hall that has future showtimes (#7)
+  if (await hasUpcomingShowtimes({ hall: id })) {
+    throw httpError(409, 'This hall has upcoming showtimes. Cancel them first.');
+  }
   const hall = await Hall.findByIdAndDelete(id);
   if (!hall) throw httpError(404, 'Hall not found');
 }
