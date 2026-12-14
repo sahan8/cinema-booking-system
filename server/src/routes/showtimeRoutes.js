@@ -1,0 +1,17 @@
+const express = require('express');
+const { list, get, seats, create, update, cancel } = require('../controllers/showtimeController');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
+
+const router = express.Router();
+
+// Public: browse showtimes and see the seat map (#2, #3, #12)
+router.get('/', list);
+router.get('/:id', get);
+router.get('/:id/seats', seats);
+
+// Admin only: create, edit and cancel showtimes (#8, #9)
+router.post('/', requireAuth, requireAdmin, create);
+router.put('/:id', requireAuth, requireAdmin, update);
+router.patch('/:id/cancel', requireAuth, requireAdmin, cancel);
+
+module.exports = router;

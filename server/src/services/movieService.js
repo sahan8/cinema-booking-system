@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Movie = require('../models/Movie');
 const { httpError } = require('./authService');
+const { hasUpcomingShowtimes } = require('./showtimeService');
 
 // Only these fields can be set from a request (stops clients setting anything else)
 const EDITABLE_FIELDS = ['title', 'description', 'genres', 'durationMins', 'posterUrl', 'releaseDate'];
@@ -47,7 +48,9 @@ async function updateMovie(id, data) {
 
 async function deleteMovie(id) {
   checkId(id);
-  // TODO (showtimes day): refuse to delete a movie that has future showtimes
+  if (await hasUpcomingShowtimes({ movie: id })) {
+    throw httpError(409, 'This movie has upcoming showtimes. Cancel them first.');
+  }
   const movie = await Movie.findByIdAndDelete(id);
   if (!movie) throw httpError(404, 'Movie not found');
 }
