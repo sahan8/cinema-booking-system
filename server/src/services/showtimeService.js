@@ -4,6 +4,7 @@ const Movie = require('../models/Movie');
 const Hall = require('../models/Hall');
 const { httpError } = require('./authService');
 const { allSeatIds } = require('./seatLayout');
+const SeatHold = require('../models/SeatHold');
 
 const CLEANING_MINUTES = 15; // gap between shows in the same hall
 const CINEMA_UTC_OFFSET = process.env.CINEMA_UTC_OFFSET || '+05:30'; // Sri Lanka time
@@ -124,17 +125,22 @@ async function cancelShowtime(id) {
 }
 
 // Seat map for one showtime: every seat with its status (#3)
-async function getSeatMap(id) {
+// status: free | blocked | held (mine: true when the logged-in user holds it)
+async function getSeatMap(id, userId) {
   const showtime = await getShowtime(id);
   if (showtime.status === 'cancelled') throw httpError(410, 'This showtime has been cancelled');
 
   const hall = await Hall.findById(showtime.hall._id);
   const blocked = new Set(hall.blockedSeats);
-  // TODO (seat holds / bookings days): mark held and booked seats here
-  const seats = allSeatIds(hall.rows, hall.seatsPerRow).map((seatId) => ({
-    id: seatId,
-    status: blocked.has(seatId) ? 'blocked' : 'free',
-  }));
+  const holds = await SeatHold.find({ showtime: showtime.id, expiresAt: { $gt: new Date() } });
+  const heldBy = new Map(holds.map((h) => [h.seatId, String(h.user)]));
+  // TODO (bookings day): mark booked seats here
+
+  const seats = allSeatIds(hall.rows, hall.seatsPerRow).map((seatId) => {
+    if (blocked.has(seatId)) return { id: seatId, status: 'blocked' };
+    if (heldBy.has(seatId)) return { id: seatId, status: 'held', mine: heldBy.get(seatId) === userId };
+    return { id: seatId, status: 'free' };
+  });
 
   return { showtimeId: showtime.id, rows: hall.rows, seatsPerRow: hall.seatsPerRow, seats };
 }

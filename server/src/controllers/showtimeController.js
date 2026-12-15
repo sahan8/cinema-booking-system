@@ -20,7 +20,7 @@ const get = handle(async (req, res) => {
 });
 
 const seats = handle(async (req, res) => {
-  res.json(await showtimeService.getSeatMap(req.params.id));
+  res.json(await showtimeService.getSeatMap(req.params.id, req.user?.id));
 });
 
 const create = handle(async (req, res) => {

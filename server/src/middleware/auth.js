@@ -24,4 +24,19 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { requireAuth, requireAdmin };
+// Like requireAuth, but lets guests through: sets req.user only if a valid token is sent.
+// Used where logged-in users see a little more (e.g. which held seats are theirs).
+function optionalAuth(req, res, next) {
+  const [scheme, token] = (req.headers.authorization || '').split(' ');
+  if (scheme === 'Bearer' && token) {
+    try {
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = { id: payload.sub, role: payload.role };
+    } catch {
+      // an invalid token is treated as a guest
+    }
+  }
+  next();
+}
+
+module.exports = { requireAuth, requireAdmin, optionalAuth };
