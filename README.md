@@ -45,6 +45,27 @@ npm run dev
 
 Open http://localhost:5173
 
+## Demo data
+
+Fill the database with demo films, halls and a week of showtimes (this deletes existing films, halls, showtimes and bookings):
+
+```bash
+# without Docker (from the server folder)
+npm run seed -- --yes
+
+# with Docker (while docker compose is running)
+docker compose exec server npm run seed -- --yes
+```
+
+Demo accounts created by the seed:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@cinema.lk | Admin12345 |
+| Customer | customer@cinema.lk | Customer123 |
+
+To make your own admin account instead: `npm run create-admin -- <email> <password> "<name>"`
+
 ## Tests
 
 ```bash
