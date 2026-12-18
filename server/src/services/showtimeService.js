@@ -5,6 +5,7 @@ const Hall = require('../models/Hall');
 const { httpError } = require('./authService');
 const { allSeatIds } = require('./seatLayout');
 const SeatHold = require('../models/SeatHold');
+const Booking = require('../models/Booking');
 
 const CLEANING_MINUTES = 15; // gap between shows in the same hall
 const CINEMA_UTC_OFFSET = process.env.CINEMA_UTC_OFFSET || '+05:30'; // Sri Lanka time
@@ -120,12 +121,17 @@ async function cancelShowtime(id) {
   if (!showtime) throw httpError(404, 'Showtime not found');
   showtime.status = 'cancelled'; // soft delete: the record stays for history
   await showtime.save();
-  // TODO (bookings day): cancel or flag bookings for this showtime
+  // Its bookings are cancelled too, and any seat holds removed
+  await Booking.updateMany(
+    { showtime: showtime.id, status: 'confirmed' },
+    { status: 'cancelled', cancelReason: 'Showtime cancelled by the cinema' }
+  );
+  await SeatHold.deleteMany({ showtime: showtime.id });
   return getShowtime(showtime.id);
 }
 
 // Seat map for one showtime: every seat with its status (#3)
-// status: free | blocked | held (mine: true when the logged-in user holds it)
+// status: free | blocked | booked | held (mine: true when the logged-in user holds it)
 async function getSeatMap(id, userId) {
   const showtime = await getShowtime(id);
   if (showtime.status === 'cancelled') throw httpError(410, 'This showtime has been cancelled');
@@ -134,10 +140,12 @@ async function getSeatMap(id, userId) {
   const blocked = new Set(hall.blockedSeats);
   const holds = await SeatHold.find({ showtime: showtime.id, expiresAt: { $gt: new Date() } });
   const heldBy = new Map(holds.map((h) => [h.seatId, String(h.user)]));
-  // TODO (bookings day): mark booked seats here
+  const bookings = await Booking.find({ showtime: showtime.id, status: 'confirmed' }, 'seats');
+  const booked = new Set(bookings.flatMap((b) => b.seats));
 
   const seats = allSeatIds(hall.rows, hall.seatsPerRow).map((seatId) => {
     if (blocked.has(seatId)) return { id: seatId, status: 'blocked' };
+    if (booked.has(seatId)) return { id: seatId, status: 'booked' };
     if (heldBy.has(seatId)) return { id: seatId, status: 'held', mine: heldBy.get(seatId) === userId };
     return { id: seatId, status: 'free' };
   });
