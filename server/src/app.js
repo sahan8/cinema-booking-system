@@ -4,6 +4,7 @@ const userRoutes = require('./routes/userRoutes');
 const movieRoutes = require('./routes/movieRoutes');
 const hallRoutes = require('./routes/hallRoutes');
 const showtimeRoutes = require('./routes/showtimeRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/halls', hallRoutes);
 app.use('/api/showtimes', showtimeRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // Error handler - must be last, and must have 4 arguments
 app.use((err, req, res, _next) => {

@@ -4,6 +4,7 @@ const Showtime = require('../models/Showtime');
 const Hall = require('../models/Hall');
 const { httpError } = require('./authService');
 const { isValidSeat } = require('./seatLayout');
+const Booking = require('../models/Booking');
 
 const HOLD_MINUTES = 5;
 const MAX_HOLDS_PER_USER = 10; // per showtime, so one person can't hold a whole hall
@@ -21,7 +22,9 @@ async function checkSeat(showtimeId, seatId) {
   const seat = String(seatId || '').toUpperCase();
   if (!isValidSeat(seat, hall.rows, hall.seatsPerRow)) throw httpError(400, `Seat ${seat} does not exist`);
   if (hall.blockedSeats.includes(seat)) throw httpError(400, `Seat ${seat} cannot be booked`);
-  // TODO (bookings day): refuse seats that are already booked
+  if (await Booking.exists({ showtime: showtimeId, seats: seat, status: 'confirmed' })) {
+    throw httpError(409, `Seat ${seat} is already booked`);
+  }
   return seat;
 }
 
