@@ -1,14 +1,31 @@
-import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import PlaceholderPage from './pages/PlaceholderPage';
+import NotFoundPage from './pages/NotFoundPage';
+import './App.css';
 
 export default function App() {
-  const [status, setStatus] = useState('Checking...');
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status === 'ok' ? 'API OK' : 'API error'))
-      .catch(() => setStatus('API unreachable'));
-  }, []);
+        <Route element={<ProtectedRoute />}>
+          <Route path="bookings" element={<PlaceholderPage title="My bookings" />} />
+        </Route>
 
-  return <h1>Cinema Booking: {status}</h1>;
+        <Route element={<ProtectedRoute adminOnly />}>
+          <Route path="admin" element={<PlaceholderPage title="Admin" />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
 }
