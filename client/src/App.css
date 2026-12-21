@@ -63,3 +63,77 @@
   .topbar { flex-wrap: wrap; gap: 0.75rem; }
   .topbar nav { order: 3; width: 100%; }
 }
+
+/* Genre and day buttons */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.chip {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip-on, .chip-on:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Movie list */
+.movie-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+.movie-card { display: block; text-decoration: none; }
+.movie-card h2 { font-size: 1.05rem; margin: 0.6rem 0 0.15rem; }
+.movie-card:hover .poster { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
+
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.poster-large { width: 220px; flex-shrink: 0; }
+.poster-placeholder {
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+/* Movie details */
+.movie-hero { display: flex; gap: 2rem; margin: 1rem 0 2rem; }
+.movie-hero h1 { margin-bottom: 0.25rem; }
+h2 { font-size: 1.3rem; }
+
+.showtime-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+.showtime {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+.showtime strong { font-size: 1.2rem; }
+.showtime:hover { border-color: var(--accent); }
+
+@media (max-width: 640px) {
+  .movie-hero { flex-direction: column; }
+  .poster-large { width: 160px; }
+}

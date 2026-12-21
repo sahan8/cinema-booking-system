@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import MovieDetailsPage from './pages/MovieDetailsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
@@ -15,6 +16,8 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="movies/:id" element={<MovieDetailsPage />} />
+        <Route path="showtimes/:id" element={<PlaceholderPage title="Choose your seats" />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="bookings" element={<PlaceholderPage title="My bookings" />} />
