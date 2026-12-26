@@ -137,3 +137,56 @@ h2 { font-size: 1.3rem; }
   .movie-hero { flex-direction: column; }
   .poster-large { width: 160px; }
 }
+
+/* Seat map */
+.hall { margin: 1.5rem 0; overflow-x: auto; }
+.screen {
+  width: min(70%, 520px);
+  margin: 0 auto 2rem;
+  padding-bottom: 0.4rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 4px solid var(--muted);
+  border-radius: 0 0 50% 50% / 0 0 14px 14px;
+  box-shadow: 0 12px 24px -12px rgba(255, 255, 255, 0.25);
+}
+.seat-rows { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: max-content; }
+.seat-row { display: flex; align-items: center; gap: 0.35rem; }
+.row-label { width: 1.5rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+.seat {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px 6px 3px 3px;
+  border: 1px solid transparent;
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 0;
+}
+button.seat { cursor: pointer; }
+button.seat:disabled { cursor: not-allowed; }
+.seat-free { background: #262b36; border-color: #3a4150; }
+button.seat-free:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.seat-mine { background: var(--accent); color: #fff; }
+.seat-held { background: #5a4a1f; color: #c9a84a; }
+.seat-booked { background: #1b1e25; color: #3e4452; }
+.seat-blocked { background: transparent; border: 1px dashed #333a46; color: transparent; }
+button.seat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; padding: 0; margin: 1.5rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 0.4rem; }
+.legend .seat { width: 1rem; height: 1rem; }
+
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; bottom: 1rem; }
+.summary-right { display: flex; align-items: center; gap: 1rem; }
+.warn { color: #ffb224; font-weight: 600; }
+.info {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}

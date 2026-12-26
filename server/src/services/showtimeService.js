@@ -139,14 +139,19 @@ async function getSeatMap(id, userId) {
   const hall = await Hall.findById(showtime.hall._id);
   const blocked = new Set(hall.blockedSeats);
   const holds = await SeatHold.find({ showtime: showtime.id, expiresAt: { $gt: new Date() } });
-  const heldBy = new Map(holds.map((h) => [h.seatId, String(h.user)]));
+  const holdFor = new Map(holds.map((h) => [h.seatId, h]));
   const bookings = await Booking.find({ showtime: showtime.id, status: 'confirmed' }, 'seats');
   const booked = new Set(bookings.flatMap((b) => b.seats));
 
   const seats = allSeatIds(hall.rows, hall.seatsPerRow).map((seatId) => {
     if (blocked.has(seatId)) return { id: seatId, status: 'blocked' };
     if (booked.has(seatId)) return { id: seatId, status: 'booked' };
-    if (heldBy.has(seatId)) return { id: seatId, status: 'held', mine: heldBy.get(seatId) === userId };
+    const hold = holdFor.get(seatId);
+    if (hold) {
+      // Your own holds include when they run out, so the page can show a countdown
+      if (String(hold.user) === userId) return { id: seatId, status: 'held', mine: true, expiresAt: hold.expiresAt };
+      return { id: seatId, status: 'held', mine: false };
+    }
     return { id: seatId, status: 'free' };
   });
 
