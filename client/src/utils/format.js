@@ -30,6 +30,12 @@ export function formatPrice(amount) {
   return `LKR ${Number(amount).toLocaleString('en-LK')}`;
 }
 
+export function formatCountdown(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
 // Groups showtimes by cinema day, keeping their order: [{ key, label, showtimes }]
 export function groupByDay(showtimes) {
   const groups = [];

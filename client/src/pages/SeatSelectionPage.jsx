@@ -4,13 +4,7 @@ import { ErrorMessage, Loading } from '../components/Status';
 import { useAuth } from '../auth/useAuth';
 import { useFetch } from '../hooks/useFetch';
 import { useSeatMap } from '../hooks/useSeatMap';
-import { formatDay, formatPrice, formatTime } from '../utils/format';
-
-function formatCountdown(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = String(seconds % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
+import { formatCountdown, formatDay, formatPrice, formatTime } from '../utils/format';
 
 export default function SeatSelectionPage() {
   const { id } = useParams();

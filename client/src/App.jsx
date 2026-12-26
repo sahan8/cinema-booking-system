@@ -6,6 +6,9 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import MovieDetailsPage from './pages/MovieDetailsPage';
 import SeatSelectionPage from './pages/SeatSelectionPage';
+import CheckoutPage from './pages/CheckoutPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import BookingPage from './pages/BookingPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
@@ -21,8 +24,9 @@ export default function App() {
         <Route path="showtimes/:id" element={<SeatSelectionPage />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="bookings" element={<PlaceholderPage title="My bookings" />} />
-          <Route path="showtimes/:id/checkout" element={<PlaceholderPage title="Checkout" />} />
+          <Route path="bookings" element={<MyBookingsPage />} />
+          <Route path="bookings/:id" element={<BookingPage />} />
+          <Route path="showtimes/:id/checkout" element={<CheckoutPage />} />
         </Route>
 
         <Route element={<ProtectedRoute adminOnly />}>
