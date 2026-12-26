@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import MovieDetailsPage from './pages/MovieDetailsPage';
+import SeatSelectionPage from './pages/SeatSelectionPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
@@ -17,10 +18,11 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="movies/:id" element={<MovieDetailsPage />} />
-        <Route path="showtimes/:id" element={<PlaceholderPage title="Choose your seats" />} />
+        <Route path="showtimes/:id" element={<SeatSelectionPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="bookings" element={<PlaceholderPage title="My bookings" />} />
+          <Route path="showtimes/:id/checkout" element={<PlaceholderPage title="Checkout" />} />
         </Route>
 
         <Route element={<ProtectedRoute adminOnly />}>

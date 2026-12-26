@@ -140,7 +140,8 @@ describe('Seat map shows holds (#3)', () => {
     const forNimal = (await seatMap(nimal.token)).body.seats.find((s) => s.id === 'A1');
     const forGuest = (await seatMap()).body.seats.find((s) => s.id === 'A1');
 
-    expect(forAmal).toEqual({ id: 'A1', status: 'held', mine: true });
+    expect(forAmal).toMatchObject({ id: 'A1', status: 'held', mine: true });
+    expect(new Date(forAmal.expiresAt) > new Date()).toBe(true);
     expect(forNimal).toEqual({ id: 'A1', status: 'held', mine: false });
     expect(forGuest.status).toBe('held');
   });
