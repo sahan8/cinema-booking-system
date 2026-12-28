@@ -28,20 +28,21 @@ test('an admin adds a movie and a showtime that customers can then see', async (
   // A late-night show 8–27 days ahead (past the seeded week), so repeated runs rarely collide
   const daysAhead = 8 + (Math.floor(Date.now() / 1000) % 20);
   const day = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  // (a dropdown's name also contains its options, so match the start of the name)
   await adminTabs.getByRole('link', { name: 'Showtimes' }).click();
   await expect(page.getByRole('heading', { name: 'Add a showtime' })).toBeVisible();
-  await page.getByLabel('Movie', { exact: true }).selectOption({ label: title });
-  await page.getByLabel('Hall', { exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Date', { exact: true }).fill(day);
+  await page.getByRole('combobox', { name: /^Movie/ }).selectOption({ label: title });
+  await page.getByRole('combobox', { name: /^Hall/ }).selectOption({ index: 1 });
+  await page.getByLabel(/^Date/).fill(day);
   await page.getByLabel('Start time').fill('23:00');
   await page.getByLabel('Price (LKR)').fill('900');
   await page.getByRole('button', { name: 'Add showtime' }).click();
   await expect(page.getByText('Showtime added')).toBeVisible();
 
   // Adding the same slot again is refused because the hall is busy
-  await page.getByLabel('Movie', { exact: true }).selectOption({ label: title });
-  await page.getByLabel('Hall', { exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Date', { exact: true }).fill(day);
+  await page.getByRole('combobox', { name: /^Movie/ }).selectOption({ label: title });
+  await page.getByRole('combobox', { name: /^Hall/ }).selectOption({ index: 1 });
+  await page.getByLabel(/^Date/).fill(day);
   await page.getByLabel('Start time').fill('23:30');
   await page.getByLabel('Price (LKR)').fill('900');
   await page.getByRole('button', { name: 'Add showtime' }).click();
