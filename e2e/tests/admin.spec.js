@@ -13,8 +13,11 @@ test('an admin adds a movie and a showtime that customers can then see', async (
   const title = `Test Film ${Date.now()}`;
   await logIn(page, ADMIN);
   await page.getByRole('link', { name: 'Admin' }).click();
+  // the admin area's own tabs, not the Movies link in the site header
+  const adminTabs = page.getByRole('navigation', { name: 'Admin sections' });
 
-  await page.getByRole('link', { name: 'Movies' }).last().click();
+  await adminTabs.getByRole('link', { name: 'Movies' }).click();
+  await expect(page.getByRole('heading', { name: 'Add a movie' })).toBeVisible();
   await page.getByLabel('Title').fill(title);
   await page.getByLabel(/Genres/).fill('Documentary');
   await page.getByLabel('Length in minutes').fill('90');
@@ -25,7 +28,8 @@ test('an admin adds a movie and a showtime that customers can then see', async (
   // A late-night show 8–27 days ahead (past the seeded week), so repeated runs rarely collide
   const daysAhead = 8 + (Math.floor(Date.now() / 1000) % 20);
   const day = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  await page.getByRole('link', { name: 'Showtimes' }).click();
+  await adminTabs.getByRole('link', { name: 'Showtimes' }).click();
+  await expect(page.getByRole('heading', { name: 'Add a showtime' })).toBeVisible();
   await page.getByLabel('Movie', { exact: true }).selectOption({ label: title });
   await page.getByLabel('Hall', { exact: true }).selectOption({ index: 1 });
   await page.getByLabel('Date', { exact: true }).fill(day);
