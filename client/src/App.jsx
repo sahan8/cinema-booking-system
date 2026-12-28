@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
@@ -9,7 +9,12 @@ import SeatSelectionPage from './pages/SeatSelectionPage';
 import CheckoutPage from './pages/CheckoutPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import BookingPage from './pages/BookingPage';
-import PlaceholderPage from './pages/PlaceholderPage';
+import AdminLayout from './pages/admin/AdminLayout';
+import AdminShowtimesPage from './pages/admin/AdminShowtimesPage';
+import AdminMoviesPage from './pages/admin/AdminMoviesPage';
+import AdminHallsPage from './pages/admin/AdminHallsPage';
+import TicketCheckPage from './pages/admin/TicketCheckPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
 
@@ -30,7 +35,14 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute adminOnly />}>
-          <Route path="admin" element={<PlaceholderPage title="Admin" />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="showtimes" replace />} />
+            <Route path="showtimes" element={<AdminShowtimesPage />} />
+            <Route path="movies" element={<AdminMoviesPage />} />
+            <Route path="halls" element={<AdminHallsPage />} />
+            <Route path="tickets" element={<TicketCheckPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
