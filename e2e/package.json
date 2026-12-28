@@ -1,0 +1,12 @@
+{
+  "name": "e2e",
+  "private": true,
+  "description": "System tests: drive real browsers against the whole app running in Docker",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
