@@ -11,6 +11,7 @@ export function useSeatMap(showtimeId, token) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const socketRef = useRef(null);
+  const mapRef = useRef(null);
   const [pending, setPending] = useState(() => new Set());
   const [now, setNow] = useState(() => Date.now());
 
@@ -53,9 +54,26 @@ export function useSeatMap(showtimeId, token) {
     };
   }, [showtimeId, token, load, setSeat]);
 
-  // A clock for the hold countdown
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    mapRef.current = map;
+  }, [map]);
+
+  // A clock for the hold countdown. When the user's own hold runs out, their seats
+  // are freed on screen straight away and they are told why.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      const expired = (mapRef.current?.seats || []).filter((s) => s.mine && new Date(s.expiresAt).getTime() <= t);
+      if (expired.length > 0) {
+        const ids = new Set(expired.map((s) => s.id));
+        setMap((current) => current && {
+          ...current,
+          seats: current.seats.map((s) => (ids.has(s.id) ? { id: s.id, status: 'free' } : s)),
+        });
+        setNotice('Your 5-minute hold ran out, so your seats were released. Please choose them again.');
+      }
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
 
