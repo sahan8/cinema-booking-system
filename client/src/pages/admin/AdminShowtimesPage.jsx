@@ -151,7 +151,7 @@ function ShowtimeRow({ showtime: s, open, editing, onToggle, onEdit, onCancel })
         <td><strong>{formatTime(s.startTime)}</strong></td>
         <td>{s.movie.title}</td>
         <td>{s.hall.name}</td>
-        <td>{formatPrice(s.price)}</td>
+        <td className="nowrap">{formatPrice(s.price)}</td>
         <td className="actions">
           <button type="button" className="btn btn-ghost btn-small" onClick={onToggle} aria-expanded={open}>Bookings</button>
           {!started && <button type="button" className="btn btn-ghost btn-small" onClick={onEdit}>Edit</button>}

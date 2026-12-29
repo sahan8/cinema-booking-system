@@ -173,7 +173,7 @@ button.seat:disabled { cursor: not-allowed; }
 button.seat-free:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
 .seat-mine { background: var(--accent); color: #fff; }
 .seat-held { background: #5a4a1f; color: #c9a84a; }
-.seat-booked { background: #1b1e25; color: #3e4452; }
+.seat-booked { background: repeating-linear-gradient(135deg, #2a2f3a 0 3px, #15181e 3px 7px); color: transparent; border-color: #2a2f3a; }
 .seat-blocked { background: transparent; border: 1px dashed #333a46; color: transparent; }
 button.seat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
@@ -306,3 +306,4 @@ button.seat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 900px) {
   .admin-grid { grid-template-columns: 1fr; }
 }
+.nowrap { white-space: nowrap; }

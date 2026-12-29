@@ -116,6 +116,22 @@ describe('Seat selection page', () => {
     expect(screen.getByRole('button', { name: 'Seat A2, held by someone else' })).toBeDisabled();
   });
 
+  it('tells the user when their hold runs out and frees the seat', async () => {
+    logInAs({ id: '1', name: 'Amal', role: 'customer' });
+    fakeSocket.reply = (event, payload, ack) => {
+      if (event === 'seat:hold') ack({ ok: true, seatId: payload.seatId, expiresAt: new Date(Date.now() + 1000).toISOString() });
+      else ack?.({ ok: true });
+    };
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Seat A2, available' }));
+    expect(screen.getByRole('button', { name: 'Seat A2, held by you' })).toBeInTheDocument();
+
+    expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent('hold ran out');
+    expect(screen.getByRole('button', { name: 'Seat A2, available' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+
   it('asks guests to log in before choosing a seat', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Seat A2, available' }));

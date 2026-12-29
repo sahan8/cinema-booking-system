@@ -3,6 +3,7 @@ import api, { errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { ErrorMessage, Loading } from '../../components/Status';
 import { useFetch } from '../../hooks/useFetch';
+import ConfirmButton from '../../components/ConfirmButton';
 
 export default function AdminUsersPage() {
   const { user: me } = useAuth();
@@ -35,11 +36,11 @@ export default function AdminUsersPage() {
               <td>{u.role === 'admin' ? 'Admin' : 'Customer'}</td>
               <td><span className={`badge ${u.isActive ? 'badge-upcoming' : 'badge-cancelled'}`}>{u.isActive ? 'Active' : 'Disabled'}</span></td>
               <td className="actions">
-                {u.id !== me?.id && (
-                  <button type="button" className="btn btn-ghost btn-small" onClick={() => setActive(u, !u.isActive)}>
-                    {u.isActive ? 'Disable' : 'Enable'}
-                  </button>
-                )}
+                {u.id !== me?.id && (u.isActive ? (
+                  <ConfirmButton label="Disable" confirmLabel="Disable" onConfirm={() => setActive(u, false)} />
+                ) : (
+                  <button type="button" className="btn btn-ghost btn-small" onClick={() => setActive(u, true)}>Enable</button>
+                ))}
               </td>
             </tr>
           ))}
